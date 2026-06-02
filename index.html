@@ -1,1 +1,1102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Studio — AI-Powered Web Design</title>
 
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    /* ── CSS Custom Properties ── */
+    :root {
+      --background: hsl(213, 45%, 67%);
+      --foreground: hsl(0, 0%, 100%);
+      --primary: hsl(0, 0%, 100%);
+      --muted-foreground: hsla(0, 0%, 100%, 0.7);
+      --border: hsla(0, 0%, 100%, 0.2);
+      --glass-bg: rgba(255,255,255,0.12);
+      --glass-border: rgba(255,255,255,0.25);
+      --glass-blur: 16px;
+      --radius: 9999px;
+    }
+
+    /* ── Reset ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Barlow', sans-serif;
+      background: #000;
+      color: #fff;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+    }
+    a { text-decoration: none; color: inherit; }
+    img, video { display: block; max-width: 100%; }
+    button { cursor: pointer; font-family: 'Barlow', sans-serif; border: none; background: none; }
+
+    /* ── Typography helpers ── */
+    .font-heading { font-family: 'Instrument Serif', serif; font-style: italic; }
+    .font-body    { font-family: 'Barlow', sans-serif; }
+
+    /* ── Liquid Glass ── */
+    .liquid-glass {
+      background: rgba(255,255,255,0.01);
+      background-blend-mode: luminosity;
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      border: none;
+      box-shadow: inset 0 1px 1px rgba(255,255,255,0.1);
+      position: relative;
+      overflow: hidden;
+    }
+    .liquid-glass::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1.4px;
+      background: linear-gradient(180deg,
+        rgba(255,255,255,0.45) 0%, rgba(255,255,255,0.15) 20%,
+        rgba(255,255,255,0)    40%, rgba(255,255,255,0)    60%,
+        rgba(255,255,255,0.15) 80%, rgba(255,255,255,0.45) 100%);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    .liquid-glass-strong {
+      background: rgba(255,255,255,0.01);
+      background-blend-mode: luminosity;
+      backdrop-filter: blur(50px);
+      -webkit-backdrop-filter: blur(50px);
+      border: none;
+      box-shadow: 4px 4px 4px rgba(0,0,0,0.05), inset 0 1px 1px rgba(255,255,255,0.15);
+      position: relative;
+      overflow: hidden;
+    }
+    .liquid-glass-strong::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1.4px;
+      background: linear-gradient(180deg,
+        rgba(255,255,255,0.5) 0%, rgba(255,255,255,0.2) 20%,
+        rgba(255,255,255,0)   40%, rgba(255,255,255,0)   60%,
+        rgba(255,255,255,0.2) 80%, rgba(255,255,255,0.5) 100%);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    /* ── Section badge ── */
+    .section-badge {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 9999px;
+      padding: 4px 14px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: #fff;
+      font-family: 'Barlow', sans-serif;
+      margin-bottom: 1.5rem;
+    }
+
+    /* ── Section heading ── */
+    .section-heading {
+      font-family: 'Instrument Serif', serif;
+      font-style: italic;
+      font-size: clamp(2.25rem, 5vw, 3.75rem);
+      color: #fff;
+      letter-spacing: -0.02em;
+      line-height: 0.9;
+      margin-bottom: 1.5rem;
+    }
+
+    /* ── Section body ── */
+    .section-body {
+      color: rgba(255,255,255,0.6);
+      font-family: 'Barlow', sans-serif;
+      font-weight: 300;
+      font-size: clamp(0.875rem, 1.5vw, 1rem);
+      line-height: 1.6;
+    }
+
+    /* ── Video gradient fades ── */
+    .video-fade-top, .video-fade-bottom {
+      position: absolute;
+      left: 0; right: 0;
+      height: 200px;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .video-fade-top    { top: 0;    background: linear-gradient(to bottom, #000, transparent); }
+    .video-fade-bottom { bottom: 0; background: linear-gradient(to top,   #000, transparent); }
+
+    /* ── Shared section padding ── */
+    .section-pad {
+      padding: 7rem clamp(1.5rem, 6vw, 6rem);
+    }
+
+    /* ── BlurText ── */
+    .blur-word {
+      display: inline-block;
+      opacity: 0;
+      filter: blur(10px);
+      transform: translateY(50px);
+      transition: opacity 0.35s ease, filter 0.35s ease, transform 0.35s ease;
+      margin-right: 0.28em;
+    }
+    .blur-word:last-child { margin-right: 0; }
+    .blur-word.step1 {
+      opacity: 0.5;
+      filter: blur(5px);
+      transform: translateY(-5px);
+    }
+    .blur-word.visible {
+      opacity: 1;
+      filter: blur(0);
+      transform: translateY(0);
+    }
+
+    /* ── Fade-in-up (generic scroll trigger) ── */
+    .fade-up {
+      opacity: 0;
+      transform: translateY(30px);
+      filter: blur(8px);
+      transition: opacity 0.6s ease, transform 0.6s ease, filter 0.6s ease;
+    }
+    .fade-up.visible {
+      opacity: 1;
+      transform: translateY(0);
+      filter: blur(0);
+    }
+
+    /* ════════════════════════════════════
+       NAVBAR
+    ════════════════════════════════════ */
+    #navbar {
+      position: fixed;
+      top: 1rem;
+      left: 0; right: 0;
+      z-index: 50;
+      padding: 0.75rem clamp(1.5rem, 5vw, 4rem);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .nav-logo {
+      width: 3rem; height: 3rem;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .nav-logo svg { width: 100%; height: 100%; }
+
+    .nav-links-pill {
+      display: none;
+      align-items: center;
+      gap: 0;
+      border-radius: 9999px;
+      padding: 4px 6px;
+    }
+    @media (min-width: 768px) { .nav-links-pill { display: flex; } }
+
+    .nav-link {
+      padding: 8px 12px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: rgba(255,255,255,0.9);
+      border-radius: 9999px;
+      transition: color 200ms;
+      white-space: nowrap;
+    }
+    .nav-link:hover { color: #fff; }
+
+    .nav-cta {
+      background: #fff;
+      color: #000;
+      border-radius: 9999px;
+      padding: 6px 14px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      transition: background 200ms;
+    }
+    .nav-cta:hover { background: #f3f4f6; }
+    .nav-cta svg { width: 14px; height: 14px; }
+
+    /* ════════════════════════════════════
+       HERO
+    ════════════════════════════════════ */
+    #hero {
+      position: relative;
+      height: 1000px;
+      overflow: visible;
+    }
+
+    #hero-video {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      height: auto;
+      object-fit: contain;
+      z-index: 0;
+      top: 20%;
+    }
+
+    #hero-content {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding-top: 150px;
+      padding-left: clamp(1.5rem, 6vw, 6rem);
+      padding-right: clamp(1.5rem, 6vw, 6rem);
+    }
+
+    .hero-badge {
+      border-radius: 9999px;
+      padding: 4px 4px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 2rem;
+    }
+    .hero-badge-new {
+      background: #fff;
+      color: #000;
+      border-radius: 9999px;
+      padding: 4px 12px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .hero-badge-text {
+      font-size: 0.75rem;
+      color: #fff;
+      padding-right: 8px;
+    }
+
+    #hero-heading {
+      font-family: 'Instrument Serif', serif;
+      font-style: italic;
+      font-size: clamp(3rem, 8vw, 5.5rem);
+      font-weight: 400;
+      color: #fff;
+      line-height: 0.8;
+      max-width: 42rem;
+      letter-spacing: -0.04em;
+      margin-bottom: 1.5rem;
+    }
+
+    #hero-sub {
+      max-width: 36rem;
+      color: rgba(255,255,255,0.8);
+      font-weight: 300;
+      font-size: clamp(0.875rem, 1.5vw, 1rem);
+      line-height: 1.5;
+      margin-bottom: 2rem;
+      opacity: 0;
+      filter: blur(10px);
+      transform: translateY(20px);
+      transition: opacity 0.6s ease 0.8s, filter 0.6s ease 0.8s, transform 0.6s ease 0.8s;
+    }
+    #hero-sub.visible { opacity: 1; filter: blur(0); transform: translateY(0); }
+
+    #hero-buttons {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 4rem;
+      opacity: 0;
+      filter: blur(10px);
+      transform: translateY(20px);
+      transition: opacity 0.6s ease 1.1s, filter 0.6s ease 1.1s, transform 0.6s ease 1.1s;
+    }
+    #hero-buttons.visible { opacity: 1; filter: blur(0); transform: translateY(0); }
+
+    .btn-glass-strong {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 9999px;
+      padding: 10px 20px;
+      font-size: 0.9375rem;
+      font-weight: 500;
+      color: #fff;
+      transition: opacity 200ms;
+    }
+    .btn-glass-strong:hover { opacity: 0.85; }
+    .btn-glass-strong svg { width: 16px; height: 16px; }
+
+    .btn-text-only {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9375rem;
+      font-weight: 500;
+      color: #fff;
+      padding: 10px 4px;
+      transition: opacity 200ms;
+    }
+    .btn-text-only:hover { opacity: 0.7; }
+    .btn-text-only svg { width: 16px; height: 16px; fill: #fff; }
+
+    #partners-bar {
+      display: flex;
+      align-items: center;
+      gap: clamp(0.75rem, 3vw, 1rem);
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .partners-label {
+      border-radius: 9999px;
+      padding: 4px 14px;
+      font-size: 0.75rem;
+      color: rgba(255,255,255,0.6);
+      white-space: nowrap;
+    }
+    .partner-name {
+      font-family: 'Instrument Serif', serif;
+      font-style: italic;
+      font-size: clamp(1.25rem, 2.5vw, 1.875rem);
+      color: #fff;
+    }
+
+    /* ════════════════════════════════════
+       START SECTION
+    ════════════════════════════════════ */
+    #start-section {
+      position: relative;
+      min-height: 500px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      overflow: hidden;
+    }
+    #start-video {
+      position: absolute;
+      inset: 0;
+      width: 100%; height: 100%;
+      object-fit: cover;
+      z-index: 0;
+    }
+    #start-content {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 7rem clamp(1.5rem, 6vw, 6rem);
+      max-width: 700px;
+    }
+    #start-content .section-body { margin-bottom: 2rem; }
+
+    /* ════════════════════════════════════
+       FEATURES CHESS
+    ════════════════════════════════════ */
+    #features-chess {
+      padding: 7rem clamp(1.5rem, 6vw, 6rem);
+    }
+    #features-chess .section-header {
+      text-align: center;
+      margin-bottom: 5rem;
+    }
+
+    .chess-row {
+      display: flex;
+      flex-direction: column;
+      gap: 3rem;
+      margin-bottom: 5rem;
+      align-items: center;
+    }
+    @media (min-width: 900px) {
+      .chess-row         { flex-direction: row; }
+      .chess-row.reverse { flex-direction: row-reverse; }
+    }
+
+    .chess-text { flex: 1; min-width: 0; }
+    .chess-text h3 {
+      font-family: 'Instrument Serif', serif;
+      font-style: italic;
+      font-size: clamp(1.75rem, 3vw, 2.5rem);
+      color: #fff;
+      line-height: 1.1;
+      margin-bottom: 1rem;
+      letter-spacing: -0.02em;
+    }
+    .chess-text p { color: rgba(255,255,255,0.6); font-weight: 300; font-size: 0.95rem; line-height: 1.7; margin-bottom: 1.5rem; }
+
+    .chess-media {
+      flex: 1;
+      min-width: 0;
+      border-radius: 1rem;
+      overflow: hidden;
+      aspect-ratio: 16/10;
+    }
+    .chess-media img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+    }
+
+    /* ════════════════════════════════════
+       FEATURES GRID
+    ════════════════════════════════════ */
+    #features-grid {
+      padding: 0 clamp(1.5rem, 6vw, 6rem) 7rem;
+    }
+    #features-grid .section-header { text-align: center; margin-bottom: 3rem; }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+    @media (min-width: 640px)  { .grid-4 { grid-template-columns: 1fr 1fr; } }
+    @media (min-width: 1024px) { .grid-4 { grid-template-columns: repeat(4,1fr); } }
+
+    .feature-card {
+      border-radius: 1rem;
+      padding: 1.5rem;
+    }
+    .feature-icon-wrap {
+      width: 2.5rem; height: 2.5rem;
+      border-radius: 9999px;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 1rem;
+    }
+    .feature-icon-wrap svg { width: 16px; height: 16px; color: #fff; }
+    .feature-card h4 {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 0.5rem;
+    }
+    .feature-card p {
+      font-size: 0.875rem;
+      font-weight: 300;
+      color: rgba(255,255,255,0.6);
+      line-height: 1.6;
+    }
+
+    /* ════════════════════════════════════
+       STATS
+    ════════════════════════════════════ */
+    #stats-section {
+      position: relative;
+      overflow: hidden;
+    }
+    #stats-video {
+      position: absolute;
+      inset: 0;
+      width: 100%; height: 100%;
+      object-fit: cover;
+      z-index: 0;
+      filter: saturate(0);
+    }
+    #stats-content {
+      position: relative;
+      z-index: 10;
+      padding: 7rem clamp(1.5rem, 6vw, 6rem);
+    }
+    .stats-card {
+      border-radius: 1.5rem;
+      padding: clamp(2rem, 5vw, 4rem);
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem 2rem;
+    }
+    @media (min-width: 768px) { .stats-grid { grid-template-columns: repeat(4,1fr); } }
+
+    .stat-value {
+      font-family: 'Instrument Serif', serif;
+      font-style: italic;
+      font-size: clamp(2.5rem, 5vw, 3.75rem);
+      color: #fff;
+      line-height: 1;
+      margin-bottom: 0.5rem;
+    }
+    .stat-label {
+      font-size: 0.875rem;
+      font-weight: 300;
+      color: rgba(255,255,255,0.6);
+    }
+
+    /* ════════════════════════════════════
+       TESTIMONIALS
+    ════════════════════════════════════ */
+    #testimonials {
+      padding: 7rem clamp(1.5rem, 6vw, 6rem);
+    }
+    #testimonials .section-header { text-align: center; margin-bottom: 3rem; }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+    @media (min-width: 768px) { .grid-3 { grid-template-columns: repeat(3,1fr); } }
+
+    .testimonial-card {
+      border-radius: 1rem;
+      padding: 2rem;
+    }
+    .testimonial-quote {
+      font-size: 0.875rem;
+      font-weight: 300;
+      font-style: italic;
+      color: rgba(255,255,255,0.8);
+      line-height: 1.7;
+      margin-bottom: 1.5rem;
+    }
+    .testimonial-name {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: #fff;
+    }
+    .testimonial-role {
+      font-size: 0.75rem;
+      font-weight: 300;
+      color: rgba(255,255,255,0.5);
+      margin-top: 2px;
+    }
+
+    /* ════════════════════════════════════
+       CTA + FOOTER
+    ════════════════════════════════════ */
+    #cta-footer {
+      position: relative;
+      overflow: hidden;
+    }
+    #cta-video {
+      position: absolute;
+      inset: 0;
+      width: 100%; height: 100%;
+      object-fit: cover;
+      z-index: 0;
+    }
+    #cta-content {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 8rem clamp(1.5rem, 6vw, 6rem) 0;
+    }
+    #cta-content .section-heading { max-width: 600px; }
+    #cta-content .section-body { max-width: 480px; margin-bottom: 2.5rem; }
+
+    .cta-buttons {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 8rem;
+    }
+    .btn-solid-white {
+      background: #fff;
+      color: #000;
+      border-radius: 9999px;
+      padding: 12px 24px;
+      font-size: 0.9375rem;
+      font-weight: 500;
+      transition: background 200ms;
+    }
+    .btn-solid-white:hover { background: #f3f4f6; }
+
+    .footer-bar {
+      border-top: 1px solid rgba(255,255,255,0.1);
+      padding: 2rem 0;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .footer-bar span, .footer-bar a {
+      font-size: 0.75rem;
+      color: rgba(255,255,255,0.4);
+    }
+    .footer-bar a:hover { color: rgba(255,255,255,0.7); }
+    .footer-links { display: flex; gap: 1.5rem; }
+
+    /* ── Fixed Background Video ── */
+    #bg-video {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      object-fit: cover;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    /* Sections transparent so bg video shows through */
+    #start-section,
+    #stats-section,
+    #cta-footer {
+      background: transparent;
+    }
+
+    /* ── Video Placeholders ── */
+    .vid-placeholder {
+      background: repeating-linear-gradient(
+        45deg,
+        #111 0px, #111 10px,
+        #161616 10px, #161616 20px
+      );
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      border: 1px dashed rgba(255,255,255,0.15);
+    }
+    .vid-placeholder-label {
+      font-family: 'Barlow', sans-serif;
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.3);
+    }
+    .vid-placeholder-dims {
+      font-family: 'Barlow', sans-serif;
+      font-size: 0.65rem;
+      font-weight: 300;
+      color: rgba(255,255,255,0.18);
+    }
+    .vid-placeholder-icon {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      border: 1px dashed rgba(255,255,255,0.2);
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 4px;
+    }
+    .vid-placeholder-icon svg { width: 14px; height: 14px; opacity: 0.3; }
+
+    /* GIF placeholders inside chess-media */
+    .gif-placeholder {
+      width: 100%; height: 100%;
+      background: repeating-linear-gradient(
+        45deg,
+        #0f0f0f 0px, #0f0f0f 10px,
+        #141414 10px, #141414 20px
+      );
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Fixed Background Video (covers entire viewport, never scrolls) ── -->
+<video id="bg-video" autoplay loop muted playsinline>
+  <source src="https://res.cloudinary.com/datibqqnx/video/upload/v1780348956/pixverse_mp4_media_app_ori_609d5317-2efa-4dda-86a7-155c4276b4ec_seed170998675_ezwwcv.mp4" type="video/mp4">
+</video>
+
+<!-- ══════════════════════════════════════
+     NAVBAR
+══════════════════════════════════════ -->
+<nav id="navbar">
+  <!-- Logo -->
+  <div class="nav-logo">
+    <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect width="48" height="48" rx="12" fill="white" fill-opacity="0.15"/>
+      <path d="M14 24L24 14L34 24L24 34L14 24Z" stroke="white" stroke-width="2" fill="white" fill-opacity="0.8"/>
+    </svg>
+  </div>
+
+  <!-- Center links pill -->
+  <div class="nav-links-pill liquid-glass">
+    <a href="#" class="nav-link">Home</a>
+    <a href="#features-chess" class="nav-link">Services</a>
+    <a href="#" class="nav-link">Work</a>
+    <a href="#start-section" class="nav-link">Process</a>
+    <a href="#" class="nav-link">Pricing</a>
+    <a href="#cta-footer" class="nav-cta">
+      Get Started
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="7" y1="17" x2="17" y2="7"/><polyline points="7,7 17,7 17,17"/>
+      </svg>
+    </a>
+  </div>
+
+  <!-- Mobile CTA -->
+  <a href="#cta-footer" class="nav-cta" style="display:flex;">
+    Get Started
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;margin-left:4px;">
+      <line x1="7" y1="17" x2="17" y2="7"/><polyline points="7,7 17,7 17,17"/>
+    </svg>
+  </a>
+</nav>
+
+<!-- ══════════════════════════════════════
+     HERO
+══════════════════════════════════════ -->
+<section id="hero">
+
+  <div id="hero-content">
+    <!-- Badge -->
+    <div class="hero-badge liquid-glass">
+      <span class="hero-badge-new">New</span>
+      <span class="hero-badge-text">Introducing AI-powered web design.</span>
+    </div>
+
+    <!-- Heading (BlurText) -->
+    <h1 id="hero-heading" aria-label="The Website Your Brand Deserves"></h1>
+
+    <!-- Subtext -->
+    <p id="hero-sub">
+      Stunning design. Blazing performance. Built by AI, refined by experts. This is web design, wildly reimagined.
+    </p>
+
+    <!-- CTA Buttons -->
+    <div id="hero-buttons">
+      <button class="btn-glass-strong liquid-glass-strong">
+        Get Started
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="7" y1="17" x2="17" y2="7"/><polyline points="7,7 17,7 17,17"/>
+        </svg>
+      </button>
+      <button class="btn-text-only">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style="width:16px;height:16px;fill:#fff;">
+          <path d="M8 5v14l11-7z"/>
+        </svg>
+        Watch the Film
+      </button>
+    </div>
+
+    <!-- Partners bar -->
+    <div id="partners-bar">
+      <span class="partners-label liquid-glass">Trusted by the teams behind</span>
+      <span class="partner-name">Stripe</span>
+      <span class="partner-name">Vercel</span>
+      <span class="partner-name">Linear</span>
+      <span class="partner-name">Notion</span>
+      <span class="partner-name">Figma</span>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     BLACK WRAPPER
+══════════════════════════════════════ -->
+<div style="background: transparent;">
+
+<!-- ══════════════════════════════════════
+     START SECTION — How It Works
+══════════════════════════════════════ -->
+<section id="start-section">
+
+
+  <div id="start-content">
+    <span class="section-badge liquid-glass fade-up">How It Works</span>
+    <h2 class="section-heading fade-up" id="start-heading" aria-label="You dream it. We ship it."></h2>
+    <p class="section-body fade-up" style="margin-bottom:2rem;">
+      Share your vision. Our AI handles the rest — wireframes, design, code, launch. All in days, not quarters.
+    </p>
+    <button class="btn-glass-strong liquid-glass-strong fade-up">
+      Get Started
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;">
+        <line x1="7" y1="17" x2="17" y2="7"/><polyline points="7,7 17,7 17,17"/>
+      </svg>
+    </button>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     FEATURES CHESS
+══════════════════════════════════════ -->
+<section id="features-chess">
+  <div class="section-header">
+    <span class="section-badge liquid-glass fade-up">Capabilities</span>
+    <h2 class="section-heading fade-up">Pro features. Zero complexity.</h2>
+  </div>
+
+  <!-- Row 1 -->
+  <div class="chess-row fade-up">
+    <div class="chess-text">
+      <h3>Designed to convert.<br>Built to perform.</h3>
+      <p>Every pixel is intentional. Our AI studies what works across thousands of top sites — then builds yours to outperform them all.</p>
+      <button class="btn-glass-strong liquid-glass-strong" style="font-size:0.875rem;padding:8px 18px;">Learn more</button>
+    </div>
+    <div class="chess-media liquid-glass">
+      <img src="" alt="" style="display:none;">
+      <div class="gif-placeholder">
+        <div class="vid-placeholder-icon"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 12h8M12 8v8"/></svg></div>
+        <span class="vid-placeholder-label">Feature Demo 1 — GIF / MP4</span>
+        <span class="vid-placeholder-dims">800 × 500 · 5–10s loop</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Row 2 -->
+  <div class="chess-row reverse fade-up">
+    <div class="chess-text">
+      <h3>It gets smarter.<br>Automatically.</h3>
+      <p>Your site evolves on its own. AI monitors every click, scroll, and conversion — then optimizes in real time. No manual updates. Ever.</p>
+      <button class="btn-glass-strong liquid-glass-strong" style="font-size:0.875rem;padding:8px 18px;">See how it works</button>
+    </div>
+    <div class="chess-media liquid-glass">
+      <img src="" alt="" style="display:none;">
+      <div class="gif-placeholder">
+        <div class="vid-placeholder-icon"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 12h8M12 8v8"/></svg></div>
+        <span class="vid-placeholder-label">Feature Demo 2 — GIF / MP4</span>
+        <span class="vid-placeholder-dims">800 × 500 · 5–10s loop</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     FEATURES GRID — Why Us
+══════════════════════════════════════ -->
+<section id="features-grid">
+  <div class="section-header">
+    <span class="section-badge liquid-glass fade-up">Why Us</span>
+    <h2 class="section-heading fade-up">The difference is everything.</h2>
+  </div>
+
+  <div class="grid-4">
+    <div class="feature-card liquid-glass fade-up">
+      <div class="feature-icon-wrap liquid-glass-strong">
+        <!-- Zap icon -->
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="13,2 3,14 12,14 11,22 21,10 12,10 13,2"/>
+        </svg>
+      </div>
+      <h4>Days, Not Months</h4>
+      <p>Concept to launch at a pace that redefines fast. Because waiting isn't a strategy.</p>
+    </div>
+
+    <div class="feature-card liquid-glass fade-up" style="transition-delay:0.1s;">
+      <div class="feature-icon-wrap liquid-glass-strong">
+        <!-- Palette icon -->
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/>
+          <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.47-1.125-.29-.289-.438-.652-.438-1.044a1.75 1.75 0 011.75-1.75h2.06c3.075 0 5.25-2.383 5.25-5.25C22 6.483 17.5 2 12 2z"/>
+        </svg>
+      </div>
+      <h4>Obsessively Crafted</h4>
+      <p>Every detail considered. Every element refined. Design so precise, it feels inevitable.</p>
+    </div>
+
+    <div class="feature-card liquid-glass fade-up" style="transition-delay:0.2s;">
+      <div class="feature-icon-wrap liquid-glass-strong">
+        <!-- BarChart3 icon -->
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>
+        </svg>
+      </div>
+      <h4>Built to Convert</h4>
+      <p>Layouts informed by data. Decisions backed by performance. Results you can measure.</p>
+    </div>
+
+    <div class="feature-card liquid-glass fade-up" style="transition-delay:0.3s;">
+      <div class="feature-icon-wrap liquid-glass-strong">
+        <!-- Shield icon -->
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        </svg>
+      </div>
+      <h4>Secure by Default</h4>
+      <p>Enterprise-grade protection comes standard. SSL, DDoS mitigation, compliance. All included.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     STATS
+══════════════════════════════════════ -->
+<section id="stats-section">
+
+
+  <div id="stats-content">
+    <div class="stats-card liquid-glass fade-up">
+      <div class="stats-grid">
+        <div>
+          <div class="stat-value">200+</div>
+          <div class="stat-label">Sites launched</div>
+        </div>
+        <div>
+          <div class="stat-value">98%</div>
+          <div class="stat-label">Client satisfaction</div>
+        </div>
+        <div>
+          <div class="stat-value">3.2x</div>
+          <div class="stat-label">More conversions</div>
+        </div>
+        <div>
+          <div class="stat-value">5 days</div>
+          <div class="stat-label">Average delivery</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     TESTIMONIALS
+══════════════════════════════════════ -->
+<section id="testimonials">
+  <div class="section-header">
+    <span class="section-badge liquid-glass fade-up">What They Say</span>
+    <h2 class="section-heading fade-up">Don't take our word for it.</h2>
+  </div>
+
+  <div class="grid-3">
+    <div class="testimonial-card liquid-glass fade-up">
+      <p class="testimonial-quote">"A complete rebuild in five days. The result outperformed everything we'd spent months building before."</p>
+      <div class="testimonial-name">Sarah Chen</div>
+      <div class="testimonial-role">CEO, Luminary</div>
+    </div>
+
+    <div class="testimonial-card liquid-glass fade-up" style="transition-delay:0.1s;">
+      <p class="testimonial-quote">"Conversions up 4x. That's not a typo. The design just works differently when it's built on real data."</p>
+      <div class="testimonial-name">Marcus Webb</div>
+      <div class="testimonial-role">Head of Growth, Arcline</div>
+    </div>
+
+    <div class="testimonial-card liquid-glass fade-up" style="transition-delay:0.2s;">
+      <p class="testimonial-quote">"They didn't just design our site. They defined our brand. World-class doesn't begin to cover it."</p>
+      <div class="testimonial-name">Elena Voss</div>
+      <div class="testimonial-role">Brand Director, Helix</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     CTA + FOOTER
+══════════════════════════════════════ -->
+<section id="cta-footer">
+
+
+  <div id="cta-content">
+    <h2 class="section-heading fade-up" style="font-size:clamp(2.5rem,7vw,4.5rem);max-width:600px;margin-bottom:1.5rem;">
+      Your next website starts here.
+    </h2>
+    <p class="section-body fade-up" style="max-width:480px;margin-bottom:2.5rem;">
+      Book a free strategy call. See what AI-powered design can do.<br>No commitment, no pressure. Just possibilities.
+    </p>
+
+    <div class="cta-buttons fade-up">
+      <button class="btn-glass-strong liquid-glass-strong" style="padding:12px 24px;">
+        Book a Call
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;">
+          <line x1="7" y1="17" x2="17" y2="7"/><polyline points="7,7 17,7 17,17"/>
+        </svg>
+      </button>
+      <button class="btn-solid-white">View Pricing</button>
+    </div>
+
+    <!-- Footer bar -->
+    <div class="footer-bar">
+      <span>© 2026 Studio. All rights reserved.</span>
+      <div class="footer-links">
+        <a href="#">Privacy</a>
+        <a href="#">Terms</a>
+        <a href="#">Contact</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+</div><!-- end black wrapper -->
+
+<!-- ══════════════════════════════════════
+     SCRIPTS
+══════════════════════════════════════ -->
+<script>
+/* ── HLS videos replaced by placeholders — loadHls not needed ── */
+
+/* ── BlurText ───────────────────────────────────────── */
+function buildBlurText(containerEl, text, delay = 150) {
+  const words = text.split(' ');
+  containerEl.innerHTML = '';
+
+  words.forEach((word, i) => {
+    const span = document.createElement('span');
+    span.className = 'blur-word';
+    span.textContent = word;
+    containerEl.appendChild(span);
+  });
+
+  const spans = containerEl.querySelectorAll('.blur-word');
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        spans.forEach((span, i) => {
+          // step1 phase
+          setTimeout(() => span.classList.add('step1'), i * delay);
+          // visible phase
+          setTimeout(() => {
+            span.classList.remove('step1');
+            span.classList.add('visible');
+          }, i * delay + 350);
+        });
+        observer.disconnect();
+      }
+    });
+  }, { threshold: 0.2 });
+
+  observer.observe(containerEl);
+}
+
+buildBlurText(document.getElementById('hero-heading'),  'The Website Your Brand Deserves', 100);
+buildBlurText(document.getElementById('start-heading'), 'You dream it. We ship it.', 120);
+
+/* ── Hero animations (timed) ───────────────────────── */
+setTimeout(() => document.getElementById('hero-sub').classList.add('visible'), 100);
+setTimeout(() => document.getElementById('hero-buttons').classList.add('visible'), 100);
+
+/* ── Generic scroll fade-up ─────────────────────────── */
+const fadeEls = document.querySelectorAll('.fade-up');
+const fadeObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      fadeObserver.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.12 });
+
+fadeEls.forEach(el => fadeObserver.observe(el));
+
+/* ── Hide duplicate mobile CTA on desktop ───────────── */
+(function() {
+  const mobileCta = document.querySelector('#navbar > a.nav-cta');
+  function toggle() {
+    if (window.innerWidth >= 768) {
+      mobileCta.style.display = 'none';
+    } else {
+      mobileCta.style.display = 'flex';
+    }
+  }
+  toggle();
+  window.addEventListener('resize', toggle);
+})();
+</script>
+
+</body>
+</html>
